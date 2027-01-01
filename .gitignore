@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.cache/
+playwright-report/
+test-results/
+*.tsbuildinfo
+__pycache__/
+.ruff_cache/
+
+.env
+.vscode/
+.idea/
+.DS_Store
