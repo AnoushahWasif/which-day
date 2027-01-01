@@ -1,0 +1,26 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Wait a week before proposing a new release: hijacked packages are usually caught within days.
+    cooldown:
+      default-days: 7
+    groups:
+      react:
+        patterns: ["react", "react-dom", "@types/react*"]
+      lint:
+        patterns: ["eslint*", "@eslint/*", "typescript-eslint"]
+    ignore:
+      # Planned moves, not bumps.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/*
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
