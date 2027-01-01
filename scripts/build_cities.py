@@ -16,6 +16,9 @@ from pathlib import Path
 SOURCE = "https://download.geonames.org/export/dump/"
 DATA = Path(__file__).parent.parent / "src" / "data"
 BIG = 100_000
+# A lower limit where smaller cities are likely to be looked up. 50,000 everywhere would
+# double the download.
+BIG_IN = dict.fromkeys(("US", "CA", "AU", "GB", "PK"), 50_000)
 # Parts of a city, and places that no longer exist.
 SKIPPED_KINDS = {"PPLX", "PPLH", "PPLQ", "PPLW", "PPLCH"}
 # Countries where people say which state or province they mean.
@@ -94,7 +97,11 @@ def main() -> None:
     covered, chosen = set(), []
     for row in rows:
         first_in_zone = (row["country"], row["zone"]) not in covered
-        if row["people"] >= BIG or row["kind"] in ("PPLC", "PPLA") or first_in_zone:
+        if (
+            row["people"] >= BIG_IN.get(row["country"], BIG)
+            or row["kind"] in ("PPLC", "PPLA")
+            or first_in_zone
+        ):
             covered.add((row["country"], row["zone"]))
             chosen.append(row)
     for name, region, country, zone in SMALL_PLACES:

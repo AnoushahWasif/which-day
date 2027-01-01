@@ -70,6 +70,40 @@ export function resolve(zone: string, local: LocalTime, pick: 'earlier' | 'later
   };
 }
 
+/** What to type, and which reading to choose, to get back to this moment. */
+export function typedFor({ zone, local, epochSeconds }: Moment): { local: LocalTime; pick: 'earlier' | 'later' } {
+  return { local, pick: resolve(zone, local).moment.epochSeconds === epochSeconds ? 'earlier' : 'later' };
+}
+
+export interface DaySpan {
+  start: number;
+  end: number;
+  local: LocalTime;
+}
+
+/** The calendar days a zone goes through between two moments. */
+export function daySpans(zone: string, start: number, end: number): DaySpan[] {
+  const spans: DaySpan[] = [];
+  let at = start;
+  while (at < end) {
+    const { local } = momentAt(zone, at);
+    const midnight = local.toPlainDate().add({ days: 1 }).toPlainDateTime();
+    const next = Math.min(resolve(zone, midnight).moment.epochSeconds, end);
+    spans.push({ start: at, end: next, local });
+    at = next;
+  }
+  return spans;
+}
+
+/** The first moment of a place's current calendar day, and of the next one. */
+export function dayBounds({ zone, local }: Moment): { start: number; end: number } {
+  const midnight = local.toPlainDate().toPlainDateTime();
+  return {
+    start: resolve(zone, midnight).moment.epochSeconds,
+    end: resolve(zone, midnight.add({ days: 1 })).moment.epochSeconds,
+  };
+}
+
 export interface Comparison {
   /** Calendar days from the source date to the destination date. Can reach 2 either way. */
   dayShift: number;
