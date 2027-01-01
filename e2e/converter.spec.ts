@@ -17,14 +17,14 @@ test.beforeEach(({ page }) => {
 
 test('a first visit starts from the city of the device zone', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByLabel('From')).toHaveValue('Karachi');
-  await expect(page.getByLabel('To', { exact: true })).toHaveValue('New York');
+  await expect(page.getByRole('combobox', { name: 'From' })).toHaveValue('Karachi');
+  await expect(page.getByRole('combobox', { name: 'To' })).toHaveValue('New York');
   await expect(page.getByRole('button', { name: 'Showing the time now' })).toBeVisible();
 });
 
 test('pick a country, a date and a time, then share the result', async ({ page }) => {
   await page.goto('/');
-  await page.getByLabel('From').fill('faisal');
+  await page.getByRole('combobox', { name: 'From' }).fill('faisal');
   await page.getByRole('option', { name: /Faisalabad/ }).click();
   await page.getByLabel('Date', { exact: true }).fill('2027-01-18');
   await page.getByLabel('Hour').fill('4');
@@ -71,7 +71,7 @@ for (const [name, hash] of Object.entries(states)) {
 
 test('the open city list is accessible', async ({ page }) => {
   await page.goto(`/${states['previous day']}`);
-  await page.getByLabel('To', { exact: true }).fill('united states');
+  await page.getByRole('combobox', { name: 'To' }).fill('united states');
   await expect(page.getByText(/more than one time zone/)).toBeVisible();
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);

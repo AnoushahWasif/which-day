@@ -80,7 +80,7 @@ it('switches between 12 and 24 hours everywhere', async () => {
 it('swaps the places and keeps the moment', async () => {
   const user = open('#t=2027-01-18T09:00&from=faisalabad-pk&to=new-york-us');
   await user.click(screen.getByRole('button', { name: /Swap/ }));
-  expect(screen.getByLabelText('From')).toHaveValue('New York');
+  expect(screen.getByRole('combobox', { name: 'From' })).toHaveValue('New York');
   expect(screen.getByLabelText('Hour')).toHaveValue('11');
   expect(answer()).toHaveTextContent('Monday, 18 January 2027');
   expect(answer()).toHaveTextContent('Next day compared with New York');
@@ -101,19 +101,19 @@ it('lets you choose which repeated time you meant', async () => {
 
 it('finds, adds, stars and removes places by keyboard and mouse', async () => {
   const user = open();
-  await user.type(screen.getByLabelText('Add a place'), 'kirit{Enter}');
+  await user.type(screen.getByRole('combobox', { name: 'Add a place' }), 'kirit{Enter}');
   expect(within(day(/Next day/)).getByText('Kiritimati')).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Favourite Kiritimati' }));
   expect(saved().favourites).toEqual(['kiritimati-ki']);
   await user.click(screen.getByRole('button', { name: 'Remove Kiritimati' }));
   expect(screen.queryByRole('button', { name: 'Remove Kiritimati' })).not.toBeInTheDocument();
-  await user.click(screen.getByLabelText('To'));
+  await user.click(screen.getByRole('combobox', { name: 'To' }));
   expect(screen.getByRole('option', { name: /Kiritimati.*favourite/ })).toBeInTheDocument();
 });
 
 it('asks for a city when a country has several zones', async () => {
   const user = open();
-  await user.type(screen.getByLabelText('To'), 'australia');
+  await user.type(screen.getByRole('combobox', { name: 'To' }), 'australia');
   expect(screen.getByText(/more than one time zone/)).toBeInTheDocument();
   await user.click(screen.getByRole('option', { name: /Perth/ }));
   expect(answer()).toHaveTextContent('7:00 PM');
@@ -121,10 +121,10 @@ it('asks for a city when a country has several zones', async () => {
 
 it('says so when no city matches, and keeps the old one', async () => {
   const user = open();
-  await user.type(screen.getByLabelText('To'), 'zzzz{Enter}');
+  await user.type(screen.getByRole('combobox', { name: 'To' }), 'zzzz{Enter}');
   expect(screen.getByText(/No city found/)).toBeInTheDocument();
   await user.keyboard('{Escape}');
-  expect(screen.getByLabelText('To')).toHaveValue('New York');
+  expect(screen.getByRole('combobox', { name: 'To' })).toHaveValue('New York');
 });
 
 it('does not replace saved places when someone else’s link is opened', async () => {

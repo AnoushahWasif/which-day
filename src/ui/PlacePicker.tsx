@@ -80,7 +80,7 @@ export function PlacePicker({ label, value, placeholder, suggestions, onPick }: 
       {value && <p className="picker-context">{placeContext(value)}</p>}
       <div className="picker-popup" hidden={!showList && message === ''}>
         <p id={`${id}-note`} className="picker-note" role="status">{message}</p>
-        <ul id={`${id}-list`} role="listbox" aria-label={label} hidden={!showList}>
+        <ul id={`${id}-list`} role="listbox" aria-label={`Places for: ${label}`} hidden={!showList}>
           {options.map(({ place, hint }, index) => (
             // The keyboard is handled on the input, which keeps focus while the list is open.
             // eslint-disable-next-line jsx-a11y/click-events-have-key-events
