@@ -1,5 +1,5 @@
 import { Temporal } from 'temporal-polyfill';
-import { compare, momentAt, nextDifferenceChange, resolve } from './convert';
+import { compare, dayBounds, daySpans, momentAt, nextDifferenceChange, resolve, typedFor } from './convert';
 
 const at = (text: string) => Temporal.PlainDateTime.from(text);
 
@@ -203,4 +203,37 @@ describe('the time difference', () => {
     const berlin = resolve('Europe/Berlin', at('2027-01-18T16:00')).moment;
     expect(nextDifferenceChange(berlin, momentAt('Europe/Paris', berlin.epochSeconds))).toBeNull();
   });
+});
+
+describe('a day on the timeline', () => {
+  const hours = (zone: string, local: string) => {
+    const { start, end } = dayBounds(resolve(zone, at(local)).moment);
+    return (end - start) / 3600;
+  };
+
+  it('is 23 or 25 hours long when the clocks change', () => {
+    expect(hours(NEW_YORK, '2027-01-18T16:00')).toBe(24);
+    expect(hours(NEW_YORK, '2027-03-14T16:00')).toBe(23);
+    expect(hours(NEW_YORK, '2027-11-07T16:00')).toBe(25);
+  });
+
+  it('splits where the other place passes midnight', () => {
+    const { start, end } = dayBounds(resolve(KARACHI, at('2027-01-18T16:00')).moment);
+    const spans = daySpans(NEW_YORK, start, end);
+    expect(spans.map((s) => s.local.toPlainDate().toString())).toEqual(['2027-01-17', '2027-01-18']);
+    expect(momentAt(KARACHI, spans[1]?.start ?? 0).local.toString()).toBe('2027-01-18T10:00:00');
+  });
+
+  it('steps over the day Samoa skipped', () => {
+    const { start, end } = dayBounds(resolve('Europe/London', at('2011-12-30T12:00')).moment);
+    const days = daySpans('Pacific/Apia', start, end).map((s) => s.local.toPlainDate().toString());
+    expect(days).toEqual(['2011-12-29', '2011-12-31']);
+  });
+});
+
+it('gets back to either reading of a repeated time', () => {
+  for (const pick of ['earlier', 'later'] as const) {
+    const { moment } = resolve(NEW_YORK, at('2027-11-07T01:30'), pick);
+    expect(typedFor(moment).pick).toBe(pick);
+  }
 });
