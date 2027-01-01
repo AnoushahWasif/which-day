@@ -35,11 +35,12 @@ export function Timeline({ results, from, source, hour12, onMove }: Props) {
             id="scrub"
             type="range"
             min={start}
-            max={end - STEP}
+            max={end}
             step={STEP}
             value={source.epochSeconds}
             aria-valuetext={`${clock(source.local, hour12)}, ${fullDate(source.local)}`}
-            onChange={(event) => { onMove(momentAt(source.zone, Number(event.target.value))); }}
+            // The right edge is midnight, which belongs to the next day, so it stops a minute short.
+            onChange={(event) => { onMove(momentAt(source.zone, Math.min(Number(event.target.value), end - 60))); }}
           />
           <div className="ticks" aria-hidden="true">
             {ticks.map((at) => (

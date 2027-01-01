@@ -176,4 +176,8 @@ it('moves everything with the slider', () => {
   fireEvent.change(slider, { target: { value: String(Date.UTC(2027, 0, 18, 4) / 1000) } });
   expect(screen.getByLabelText('Hour')).toHaveValue('9');
   expect(answer()).toHaveTextContent('Sunday, 17 January 2027');
+
+  fireEvent.change(slider, { target: { value: slider.getAttribute('max') } });
+  expect(screen.getByLabelText('Hour')).toHaveValue('11');
+  expect(screen.getByText('Monday, 18 January 2027', { selector: '.field-help' })).toBeInTheDocument();
 });
