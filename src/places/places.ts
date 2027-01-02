@@ -1,5 +1,5 @@
 import data from '../data/cities.json';
-import { stateAt } from '../time/zoneTable';
+import { sharedName, stateAt } from '../time/zoneTable';
 
 export interface Place {
   /** Used in shared links, for example "faisalabad-pk". */
@@ -106,9 +106,11 @@ export function placeContext(place: Place): string {
 
 /** Guesses where the visitor is: the city the zone is named after, or else its largest. */
 export function placeForZone(zone: string): Place | undefined {
-  const inZone = entries.filter((e) => e.zone === zone);
+  const exact = entries.filter((e) => e.zone === zone);
+  // Browsers still report some zones by their old names, such as Asia/Calcutta.
+  const inZone = exact.length > 0 ? exact : entries.filter((e) => sharedName(e.zone) === sharedName(zone));
   const named = searchKey(zone.split('/').at(-1) ?? '');
-  return inZone.find((e) => e.nameKey === named) ?? inZone[0];
+  return inZone.find((e) => e.words.includes(named)) ?? inZone[0];
 }
 
 /** Lower is better. Null means no match. */

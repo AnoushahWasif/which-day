@@ -34,12 +34,15 @@ function own<T>(record: Record<string, T>, key: string): T | undefined {
   return Object.hasOwn(record, key) ? record[key] : undefined;
 }
 
+/** One name for all zones with identical clocks, such as Asia/Calcutta and Asia/Kolkata. */
+export const sharedName = (id: string): string => own(aliases, id) ?? id;
+
 export function isKnownZone(id: string): boolean {
-  return own(packed, own(aliases, id) ?? id) !== undefined;
+  return own(packed, sharedName(id)) !== undefined;
 }
 
 function load(id: string): Zone {
-  const name = own(aliases, id) ?? id;
+  const name = sharedName(id);
   const ready = unpacked.get(name);
   if (ready) return ready;
 
