@@ -62,3 +62,16 @@ it('guesses a place from the device zone', () => {
   expect(placeForZone('Asia/Karachi')?.id).toBe('karachi-pk');
   expect(placeForZone('Nowhere/Here')).toBeUndefined();
 });
+
+it.each([
+  ['Asia/Calcutta', 'kolkata-in'],
+  ['Asia/Saigon', 'ho-chi-minh-city-vn'],
+  ['Asia/Katmandu', 'kathmandu-np'],
+  ['Asia/Rangoon', 'yangon-mm'],
+  ['Europe/Kiev', 'kyiv-ua'],
+  ['America/Buenos_Aires', 'buenos-aires-ar'],
+  ['US/Eastern', 'new-york-us'],
+  ['UTC', 'utc'],
+])('finds a city for the old zone name %s', (zone, id) => {
+  expect(placeForZone(zone)?.id).toBe(id);
+});
