@@ -32,7 +32,8 @@ The two scripts are run by hand and their output is committed. Everything to the
 3. **Links store the typed time and source city, not the moment.** If a government changes its clocks, "4 PM in Faisalabad" should still mean 4 PM in Faisalabad.
 4. **A skipped time moves forward; a repeated one means the first.** That is also what the JavaScript date standard does by default. The page says so both times.
 5. **Opening a link doesn't save it.** Your own places come back next time unless you edit the ones in the link.
-6. **React and plain CSS.** The one date library is a polyfill for a web standard, so it can be dropped when every browser has it.
+6. **A shared link also shows the reader's own time.** It comes from the device's zone and is left out when one of the two main places already has the same time.
+7. **React and plain CSS.** The one date library is a polyfill for a web standard, so it can be dropped when every browser has it.
 
 ## Threats (STRIDE)
 
