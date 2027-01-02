@@ -9,13 +9,14 @@ import { ClockNotice } from './ClockNotice';
 import { DateField } from './DateField';
 import { DayBoard } from './DayBoard';
 import { PlacePicker } from './PlacePicker';
+import { ReaderTime } from './ReaderTime';
 import { Share } from './Share';
 import { TimeField } from './TimeField';
 import { Timeline } from './Timeline';
 import { useConverter } from './useConverter';
 
 export function App() {
-  const { state, dispatch, resolution, source, results, shareHash, live } = useConverter();
+  const { state, dispatch, resolution, source, results, reader, shareHash, live } = useConverter();
   const { from, typed, saved, notice } = state;
   const { hour12 } = saved;
   const [dateProblem, setDateProblem] = useState('');
@@ -46,6 +47,7 @@ export function App() {
       </header>
       <main>
         {notice && <p className="notice" role="alert">{notice}</p>}
+        {reader && !blocked && <ReaderTime reader={reader} from={from} source={source} hour12={hour12} />}
         <div className="converter">
           <section className="source" aria-label="Convert from">
             <PlacePicker label="From" value={from} suggestions={suggested} onPick={(place) => { dispatch({ type: 'from', place }); }} />

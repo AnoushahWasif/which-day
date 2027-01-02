@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useReducer } from 'react';
-import { findPlace, type Place } from '../places/places';
+import { findPlace, placeForZone, type Place } from '../places/places';
 import { fromHash, MAX_PLACES, toHash, type Conversion } from '../state/link';
-import { loadSaved, save, type Saved } from '../state/saved';
+import { deviceZone, loadSaved, save, type Saved } from '../state/saved';
 import { compare, momentAt, resolve, typedFor, type Comparison, type LocalTime, type Moment } from '../time/convert';
+import { isKnownZone } from '../time/zoneTable';
 import { useNow } from './useNow';
 
 interface State {
@@ -14,6 +15,8 @@ interface State {
   notice: string;
   /** False while showing someone else's link, so opening it doesn't replace your own places. */
   mine: boolean;
+  /** A shared link was opened, so the reader may be somewhere else. */
+  opened: boolean;
 }
 
 type Action =
@@ -32,18 +35,18 @@ function openLink(state: State, hash: string): State {
   const link = fromHash(hash);
   if (link.kind === 'none') return state;
   if (link.kind === 'broken') {
-    return { ...state, typed: null, notice: 'That link is damaged or incomplete, so this is the current time instead.' };
+    return { ...state, typed: null, opened: false, notice: 'That link is damaged or incomplete, so this is the current time instead.' };
   }
   const { from, to, local, pick } = link.conversion;
   const notice = link.missing > 0 ? 'Some places in that link are not in the city list and were left out.' : '';
-  return { ...state, from, to, typed: { local, pick }, notice, mine: false };
+  return { ...state, from, to, typed: { local, pick }, notice, mine: false, opened: true };
 }
 
 function start(hash: string): State {
   const saved = loadSaved();
   const from = findPlace(saved.from);
   if (!from) throw new Error(`Default place ${saved.from} is missing from the city list`);
-  return openLink({ saved, from, to: places(saved.to), typed: null, notice: '', mine: true }, hash);
+  return openLink({ saved, from, to: places(saved.to), typed: null, notice: '', mine: true, opened: false }, hash);
 }
 
 function used(saved: Saved, place: Place): Saved {
@@ -89,7 +92,7 @@ function reduce(state: State, action: Action): State {
       };
     }
     case 'now':
-      return { ...state, typed: null, notice: '' };
+      return { ...state, typed: null, notice: '', opened: false };
     case 'clock':
       return { ...state, saved: { ...state.saved, hour12: action.hour12 } };
     case 'link':
@@ -102,9 +105,24 @@ export interface Result extends Comparison {
   moment: Moment;
 }
 
+export interface ReaderTime extends Comparison {
+  /** Empty when no listed city is in the reader's zone. */
+  city: string;
+  moment: Moment;
+}
+
+/** The reader's own time, unless one of the two main places already shows it. */
+function readerTime(source: Moment, main: Moment | undefined): ReaderTime | null {
+  const zone = deviceZone();
+  if (!isKnownZone(zone)) return null;
+  const moment = momentAt(zone, source.epochSeconds);
+  if ([source, main].some((m) => m?.state.offset === moment.state.offset)) return null;
+  return { city: placeForZone(zone)?.name ?? '', moment, ...compare(source, moment) };
+}
+
 export function useConverter() {
   const [state, dispatch] = useReducer(reduce, window.location.hash, start);
-  const { from, to, typed, saved, mine } = state;
+  const { from, to, typed, saved, mine, opened } = state;
   const now = useNow(typed === null);
 
   const resolution = useMemo(
@@ -120,6 +138,7 @@ export function useConverter() {
       }),
     [to, source],
   );
+  const reader = useMemo(() => (opened ? readerTime(source, results[0]?.moment) : null), [opened, source, results]);
 
   useEffect(() => {
     save(mine ? { ...saved, from: from.id, to: to.map((p) => p.id) } : saved);
@@ -144,5 +163,5 @@ export function useConverter() {
     return () => { window.removeEventListener('hashchange', open); };
   }, []);
 
-  return { state, dispatch, resolution, source, results, shareHash: toHash(conversion), live: typed === null };
+  return { state, dispatch, resolution, source, results, reader, shareHash: toHash(conversion), live: typed === null };
 }

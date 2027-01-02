@@ -11,6 +11,11 @@ function open(hash = EXAMPLE) {
 }
 const answer = () => screen.getByRole('region', { name: 'Result' });
 const day = (name: RegExp) => screen.getByRole('region', { name });
+const yourTime = () => screen.queryByRole('region', { name: /^Your time/ });
+function deviceIn(timeZone: string) {
+  const options = new Intl.DateTimeFormat().resolvedOptions();
+  vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({ ...options, timeZone });
+}
 const saved = () => JSON.parse(localStorage.getItem('which-day') ?? '{}') as { from: string; to: string[]; favourites: string[] };
 
 beforeEach(() => { localStorage.clear(); });
@@ -190,4 +195,43 @@ it('warns when the clock rules have not been checked for months', () => {
   expect(screen.getByRole('contentinfo')).toHaveTextContent('checked 2 January 2027');
   fireEvent.change(screen.getByLabelText('Date'), { target: { value: '2026-06-10' } });
   expect(answer()).not.toHaveTextContent('last checked');
+});
+
+it('shows a shared link in the reader’s own time, and keeps it up to date', async () => {
+  deviceIn('Asia/Calcutta');
+  const user = open('#t=2027-01-31T20:00&from=new-york-us&to=london-gb');
+  expect(yourTime()).toHaveAccessibleName('Your time (Kolkata)');
+  expect(yourTime()).toHaveTextContent('Monday, 1 February 2027, 6:30 AM');
+  expect(yourTime()).toHaveTextContent('Next day compared with New York, already February');
+  await user.click(screen.getByRole('button', { name: 'AM' }));
+  expect(yourTime()).toHaveTextContent('Sunday, 31 January 2027, 6:30 PM');
+  await user.clear(screen.getByLabelText('Hour'));
+  expect(yourTime()).not.toBeInTheDocument();
+});
+
+it.each([
+  ['the first place', 'Asia/Karachi', EXAMPLE],
+  ['a place with the same clocks as the result', 'America/Toronto', EXAMPLE],
+  ['a zone we have no data for', 'Mars/Olympus', EXAMPLE],
+  ['anywhere, without a link', 'Asia/Tokyo', ''],
+  ['anywhere, with a damaged link', 'Europe/Paris', '#t=2027-02-30T16:00&from=faisalabad-pk&to=new-york-us'],
+])('does not add the reader’s time for %s', (_, zone, hash) => {
+  deviceIn(zone);
+  open(hash);
+  expect(yourTime()).not.toBeInTheDocument();
+});
+
+it('shows the reader’s time without a city when none is listed in the zone', () => {
+  deviceIn('Antarctica/Troll');
+  open();
+  expect(yourTime()).toHaveAccessibleName('Your time');
+  expect(yourTime()).toHaveTextContent('11:00 AM');
+});
+
+it('drops the reader’s time when they switch to the time now', async () => {
+  deviceIn('Europe/Paris');
+  const user = open();
+  expect(yourTime()).toHaveTextContent('Monday, 18 January 2027, 12:00 PM');
+  await user.click(screen.getByRole('button', { name: 'Use the time now' }));
+  expect(yourTime()).not.toBeInTheDocument();
 });

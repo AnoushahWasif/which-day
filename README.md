@@ -16,6 +16,7 @@ If it is 9:00 AM on Monday 18 January in Faisalabad, it is still Sunday in New Y
 - Explains times that don't exist or happen twice because of clock changes, and lets you choose.
 - Says when the difference between two places will next change.
 - Follows the current time, swaps places, and switches between 12 and 24 hours.
+- Shows a shared link in the reader's own day and time too.
 - Keeps favourites in your browser, and copies a link or plain text to send.
 
 ## Why it has its own time zone data
@@ -77,7 +78,6 @@ Built with React, TypeScript and Vite. [Architecture and threat model](docs/ARCH
 ## Ideas for later
 
 - Work offline and install on a phone
-- "Show this in my time" when opening someone's link
 - Calendar file export
 - Urdu and other languages
 
