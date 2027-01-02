@@ -111,6 +111,13 @@ main > .notice { margin: 0 0 1rem; background: var(--surface); }
 .notice .segmented { flex-wrap: wrap; gap: 0.5rem; margin-top: 0.625rem; }
 .notice .segmented button { margin: 0; border-radius: var(--radius); }
 
+/* Your own time, when you open someone's link */
+.reader { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; margin-bottom: 1rem; padding: 0.875rem clamp(1rem, 3vw, 1.75rem); border-radius: calc(var(--radius) * 1.6); background: var(--surface); }
+.reader.before { background: var(--before-soft); color: var(--on-before-soft); }
+.reader.after { background: var(--after-soft); color: var(--on-after-soft); }
+.reader h2 { font-size: 1rem; font-stretch: 100%; }
+.reader-time { font-size: 1.375rem; font-weight: 750; font-stretch: 88%; }
+
 /* The panel itself changes colour when the day does. */
 .answer { transition: background-color 160ms, color 160ms; }
 .answer.same, .answer.blocked { background: var(--surface); box-shadow: inset 0 0 0 2px var(--ink); }

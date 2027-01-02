@@ -16,7 +16,7 @@ const STARTING_PLACES = [
   'new-york-us', 'los-angeles-us', 'london-gb', 'toronto-ca', 'dubai-ae', 'seoul-kr', 'tokyo-jp', 'sydney-au',
 ];
 
-function deviceZone(): string {
+export function deviceZone(): string {
   return new Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
 

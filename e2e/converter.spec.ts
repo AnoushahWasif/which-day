@@ -7,6 +7,7 @@ const states = {
   'previous day': `#t=2027-01-18T09:00&from=faisalabad-pk&to=${PLACES}`,
   'next day': '#t=2027-12-31T21:30&from=faisalabad-pk&to=sydney-au,new-york-us',
   'repeated hour': '#t=2027-11-07T01:30&from=new-york-us&to=faisalabad-pk',
+  'reader elsewhere': '#t=2027-01-17T20:00&from=new-york-us&to=london-gb',
   'two days apart': '#t=2027-01-20T00:30&from=kiritimati-ki&to=pago-pago-as,auckland-nz',
 };
 
@@ -51,6 +52,13 @@ test('two days apart gets its own wording', async ({ page }) => {
   const result = page.getByRole('region', { name: 'Result' });
   await expect(result).toContainText('Monday, 18 January 2027');
   await expect(result).toContainText('2 days earlier than Kiritimati');
+});
+
+test('a shared link also shows the reader’s own day', async ({ page }) => {
+  await page.goto('/#t=2027-01-17T20:00&from=new-york-us&to=london-gb');
+  const reader = page.getByRole('region', { name: 'Your time (Karachi)' });
+  await expect(reader).toContainText('Monday, 18 January 2027, 6:00 AM');
+  await expect(reader).toContainText('Next day compared with New York');
 });
 
 for (const [name, hash] of Object.entries(states)) {
