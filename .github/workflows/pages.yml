@@ -23,6 +23,9 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
+      # Publishing stops if the data is out of date, so the date on the page is always true.
+      - run: python3 scripts/check_release.py
+      - run: echo "VITE_ZONES_CHECKED=$(date -u +%F)" >> "$GITHUB_ENV"
       - run: npm ci && npm test && npm run build
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:

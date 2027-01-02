@@ -14,7 +14,7 @@ const day = (name: RegExp) => screen.getByRole('region', { name });
 const saved = () => JSON.parse(localStorage.getItem('which-day') ?? '{}') as { from: string; to: string[]; favourites: string[] };
 
 beforeEach(() => { localStorage.clear(); });
-afterEach(() => { vi.useRealTimers(); });
+afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); });
 
 it('answers the example from the brief', () => {
   open();
@@ -180,4 +180,14 @@ it('moves everything with the slider', () => {
   fireEvent.change(slider, { target: { value: slider.getAttribute('max') } });
   expect(screen.getByLabelText('Hour')).toHaveValue('11');
   expect(screen.getByText('Monday, 18 January 2027', { selector: '.field-help' })).toBeInTheDocument();
+});
+
+it('warns when the clock rules have not been checked for months', () => {
+  vi.stubEnv('VITE_ZONES_CHECKED', '2027-01-02');
+  vi.useFakeTimers({ now: new Date('2027-06-01T00:00:00Z'), toFake: ['Date'] });
+  open('#t=2027-06-10T09:00&from=faisalabad-pk&to=new-york-us');
+  expect(answer()).toHaveTextContent('Clock rules last checked on 2 January 2027');
+  expect(screen.getByRole('contentinfo')).toHaveTextContent('checked 2 January 2027');
+  fireEvent.change(screen.getByLabelText('Date'), { target: { value: '2026-06-10' } });
+  expect(answer()).not.toHaveTextContent('last checked');
 });

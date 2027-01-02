@@ -1,6 +1,7 @@
 import type { Place } from '../places/places';
 import type { Suggestion } from '../state/saved';
 import { nextDifferenceChange, type Moment } from '../time/convert';
+import { lastChecked, mayBeOutdated } from '../time/dataAge';
 import { calendarNote, clock, dayMonthYear, difference, duration, weekday, zoneLabel } from '../time/format';
 import { PlacePicker } from './PlacePicker';
 import { shiftArrow, shiftOf, shiftSentence } from './shift';
@@ -29,6 +30,7 @@ export function Answer({ result, from, source, hour12, live, blocked, suggestion
   const note = calendarNote(source.local, moment.local);
   const change = nextDifferenceChange(source, moment);
   const doubt = certainty(source);
+  const checked = lastChecked();
 
   return (
     <section className={`answer ${blocked ? 'blocked' : shiftOf(dayShift)}`} aria-label="Result">
@@ -55,6 +57,11 @@ export function Answer({ result, from, source, hour12, live, blocked, suggestion
             </p>
           )}
           {doubt && <p className="answer-detail">{doubt}</p>}
+          {checked && mayBeOutdated(source.local, checked) && (
+            <p className="answer-detail">
+              Clock rules last checked on {dayMonthYear(checked)}. If either place has changed its clocks since, this could be wrong.
+            </p>
+          )}
         </>
       )}
     </section>

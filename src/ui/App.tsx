@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { suggestions } from '../state/saved';
 import { typedFor } from '../time/convert';
+import { lastChecked } from '../time/dataAge';
+import { dayMonthYear } from '../time/format';
 import { IANA_RELEASE } from '../time/zoneTable';
 import { Answer } from './Answer';
 import { ClockNotice } from './ClockNotice';
@@ -25,6 +27,7 @@ export function App() {
   const blocked = dateProblem !== '' || timeProblem !== '';
   const suggested = suggestions(saved);
   const main = results[0];
+  const checked = lastChecked();
 
   const resetFields = () => {
     setDateProblem('');
@@ -119,7 +122,7 @@ export function App() {
       </main>
       <footer>
         <p>
-          Time zone data: IANA {IANA_RELEASE}. Cities: <a href="https://www.geonames.org/">GeoNames</a>, CC BY 4.0.{' '}
+          Time zone data: IANA {IANA_RELEASE}{checked && `, checked ${dayMonthYear(checked)}`}. Cities: <a href="https://www.geonames.org/">GeoNames</a>, CC BY 4.0.{' '}
           <a href="https://github.com/AnoushahWasif/which-day">Source code</a>
         </p>
       </footer>
