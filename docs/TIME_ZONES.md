@@ -34,6 +34,12 @@ To find these, the app tries every offset the zone used within two days of the t
 - `convert.test.ts` has worked examples for each kind of day, month, year and clock change. The main example was checked against timeanddate.com.
 - CI rebuilds `zones.json` from the pinned release and fails if the committed file is different.
 
+## Knowing when it is old
+
+`scripts/check_release.py` compares the pinned release with the newest one on PyPI. CI fails when they differ, and so does publishing. Each time the page is published it is stamped with that day's date, shown at the bottom.
+
+If that was more than 90 days ago, answers for dates after the check say that the clock rules may have changed. The age of the release itself isn't used, because long gaps are normal: 2025b and 2025c were almost nine months apart.
+
 ## Updating the data
 
 1. Put the new `tzdata` wheel address and SHA-256 from [PyPI](https://pypi.org/project/tzdata/#files) in `scripts/build_zones.py`.

@@ -36,6 +36,7 @@ npm run dev
 | `npm test` | Unit and page tests |
 | `npm run build` then `npm run e2e` | Browser tests. First time: `npx playwright install chromium` |
 | `npm run lint`, `npm run typecheck` | |
+| `python scripts/check_release.py` | Is there a newer time zone release? |
 | `npm run data` | Rebuild the zone table and city list (needs Python 3.12) |
 
 ## Test results
@@ -65,7 +66,7 @@ Built with React, TypeScript and Vite. [Architecture and threat model](docs/ARCH
 
 ## Limitations
 
-- **New clock changes need a new release.** Governments sometimes give only days of notice, and the data is updated by hand.
+- **New clock changes need a new release.** Governments sometimes give only days of notice, and the data is updated by hand. The page says so if it hasn't been checked for three months.
 - **Far-future dates assume today's rules.**
 - **Before 1970 the records are incomplete** for some places.
 - **Small towns are missing.** The list has cities over 100,000 people, over 50,000 in the US, Canada, Australia, the UK and Pakistan, and regional capitals. Pick the nearest large city in the same zone.
@@ -79,7 +80,6 @@ Built with React, TypeScript and Vite. [Architecture and threat model](docs/ARCH
 - "Show this in my time" when opening someone's link
 - Calendar file export
 - Urdu and other languages
-- A check that reports when IANA publishes a new release
 
 ## License
 
